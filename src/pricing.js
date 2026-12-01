@@ -14,9 +14,9 @@ export function initialState() {
     plan: 'individual',
     cycle: 'monthly',
     individual: Object.fromEntries(
-      CONFIG.individual.map((m) => [m.id, { on: false, qty: m.perUnit ? m.defaultQty : 0, orgs: 0 }]),
+      CONFIG.individual.map((m) => [m.id, { on: false, qty: m.perUnit ? m.defaultQty : 0, orgs: 0, numbers: 0 }]),
     ),
-    enterprise: Object.fromEntries(CONFIG.enterprise.modules.map((m) => [m.id, { qty: 0, orgs: 0 }])),
+    enterprise: Object.fromEntries(CONFIG.enterprise.modules.map((m) => [m.id, { qty: 0, orgs: 0, numbers: 0 }])),
   };
 }
 
@@ -26,8 +26,12 @@ export const minQty = (plan, id) =>
 export const clampQty = (plan, id, val, field = 'qty') =>
   Math.max(field === 'qty' ? minQty(plan, id) : 0, Math.min(100000, Math.floor(Number(val) || 0)));
 
-const orgCost = (m, s) => (m.orgPrice ? m.orgPrice * s.orgs : 0);
-const orgText = (s) => (s.orgs ? `+${s.orgs} org${s.orgs > 1 ? 's' : ''}` : '');
+// Extra organizations and extra WhatsApp numbers.
+const orgCost = (m, s) => (m.orgPrice ? m.orgPrice * s.orgs : 0) + (m.numberPrice ? m.numberPrice * (s.numbers || 0) : 0);
+const orgText = (s) =>
+  [s.numbers ? `+${s.numbers} number${s.numbers > 1 ? 's' : ''}` : '', s.orgs ? `+${s.orgs} org${s.orgs > 1 ? 's' : ''}` : '']
+    .filter(Boolean)
+    .join(', ');
 const joinParts = (...p) => p.filter(Boolean).join(', ');
 
 /* ---------- pricing math (all base prices are monthly) ---------- */
@@ -71,7 +75,7 @@ export function computeTotals(state) {
     launch = E.mrp - E.price;
     items.push(['Enterprise suite (all 6 modules)', E.mrp, null, 'Enterprise suite', 'All 6 modules included']);
     rows
-      .filter((r) => r.s.qty || r.s.orgs)
+      .filter((r) => r.s.qty || r.s.orgs || r.s.numbers)
       .forEach((r) => {
         const adds = joinParts(r.s.qty ? extraText(r.m, r.s.qty) : '', orgText(r.s));
         items.push([`${r.m.name} — ${adds}`, r.monthly, r.m.id, r.m.name, adds]);

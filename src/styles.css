@@ -734,3 +734,26 @@ tr.masked:hover .add-btn, .add-btn:hover { background: var(--brand); color: #fff
 .offer-sub s { color: #9a8a63; margin-left: 2px; }
 .offer-v { font-size: 17px; font-weight: 800; color: #fde68a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .offer-box { flex-wrap: wrap; } .offer-v { margin-left: 46px; } }
+
+/* ================= v16: Marketing extra numbers ================= */
+.addon-2 { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.addon-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7d8b84; margin-bottom: 6px; }
+
+/* ================= v17: tidier stacked add-ons ================= */
+.stepper input:focus, .stepper input:focus-visible { outline: none; box-shadow: none; }
+.addon-label { display: flex; align-items: center; gap: 6px; font-size: 10.5px; letter-spacing: .08em; margin-bottom: 6px; color: #7d8b84; }
+.addon-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.addon-2 { margin-top: 12px; padding-top: 12px; border-top: 1px solid #edf2ef; }
+.addon-2 .addon-label::before { background: #e8467c; }
+td .rate { margin-top: 5px; }
+
+/* ================= v18: WhatsApp numbers sub-row ================= */
+tbody tr.addon-row { border-top: 1px dashed #e3ebe7; }
+tr.addon-row td { background: #fafcfb; padding-top: 12px; padding-bottom: 12px; }
+tr.has-addon td { padding-bottom: 12px; }
+.addon-mod { position: relative; padding-left: 22px; gap: 10px; }
+.addon-branch { position: absolute; left: 2px; top: -14px; width: 14px; height: 30px; border-left: 2px solid #e2c9d3; border-bottom: 2px solid #e2c9d3; border-bottom-left-radius: 8px; }
+.addon-ico { width: 30px; height: 30px; border-radius: 9px; flex: none; display: grid; place-items: center; color: #e8467c;
+  background: linear-gradient(160deg, #fde4ec, #fff3f7); border: 1px solid #f7cfdc; }
+.addon-row .mod-name { font-size: 14px; }
+.pill-soft { background: #fdf1f5; border-color: #f7d6e1; color: #b3305e; }

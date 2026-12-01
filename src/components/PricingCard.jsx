@@ -1,6 +1,8 @@
+import { Fragment } from 'react';
 import { CONFIG, TAGLINES, extraRateUnit } from '../config.js';
 import { inr, monthsOf, cycleWord, individualRows, enterpriseRows, minQty } from '../pricing.js';
 import ModuleIcon from './ModuleIcon.jsx';
+import Icon from './Icon.jsx';
 import Stepper from './Stepper.jsx';
 import AnimatedNumber from './AnimatedNumber.jsx';
 import TotalsBox from './TotalsBox.jsx';
@@ -116,7 +118,8 @@ function IndividualRows({ state, m, cyc, onQty, onRemove, onAdd }) {
         </td>
       </tr>
     ) : (
-      <tr key={mod.id} style={{ '--i': i }}>
+      <Fragment key={mod.id}>
+      <tr style={{ '--i': i }} className={mod.numberPrice ? 'has-addon' : ''}>
         <td>
           <div className="mod">
             <ModuleIcon id={mod.id} />
@@ -146,11 +149,13 @@ function IndividualRows({ state, m, cyc, onQty, onRemove, onAdd }) {
         </td>
         <OrgCell plan="individual" mod={mod} s={s} m={m} cyc={cyc} onQty={onQty} />
         <td className="num">
-          <strong className={monthly ? '' : 'zero'}>
-            <AnimatedNumber value={monthly * m} />
+          <strong className={monthly - numbersCost(mod, s) ? '' : 'zero'}>
+            <AnimatedNumber value={(monthly - numbersCost(mod, s)) * m} />
           </strong>
         </td>
       </tr>
+      <NumberRow plan="individual" mod={mod} s={s} m={m} cyc={cyc} onQty={onQty} i={i} />
+      </Fragment>
     ),
   );
 }
@@ -159,7 +164,8 @@ function EnterpriseRows({ state, m, cyc, onQty }) {
   return (
     <>
       {enterpriseRows(state).map(({ m: mod, s, monthly }, i) => (
-        <tr key={mod.id} style={{ '--i': i }}>
+        <Fragment key={mod.id}>
+        <tr style={{ '--i': i }} className={mod.numberPrice ? 'has-addon' : ''}>
           <td>
             <div className="mod">
               <ModuleIcon id={mod.id} />
@@ -187,11 +193,13 @@ function EnterpriseRows({ state, m, cyc, onQty }) {
           )}
           <OrgCell plan="enterprise" mod={mod} s={s} m={m} cyc={cyc} onQty={onQty} />
           <td className="num">
-            <strong className={monthly ? '' : 'zero'}>
-              <AnimatedNumber value={monthly * m} />
+            <strong className={monthly - numbersCost(mod, s) ? '' : 'zero'}>
+              <AnimatedNumber value={(monthly - numbersCost(mod, s)) * m} />
             </strong>
           </td>
         </tr>
+        <NumberRow plan="enterprise" mod={mod} s={s} m={m} cyc={cyc} onQty={onQty} i={i} />
+        </Fragment>
       ))}
     </>
   );
@@ -223,12 +231,14 @@ function Notes({ isEnt }) {
             ))}
             <li>Extra users are priced per module.</li>
             <li>Extra organizations cost the same as the module: {orgPriceText()} per month each.</li>
+            <li>Extra WhatsApp numbers (Marketing): {inr(499)} each per month.</li>
           </>
         ) : (
           <>
             <li>3 access = 1 admin + 2 other users, included with every module.</li>
             <li>HRMS is billed at {inr(99)} per employee per month.</li>
             <li>Extra organizations cost the same as the module: {orgPriceText()} per month each.</li>
+            <li>Extra WhatsApp numbers (Marketing): {inr(499)} each per month.</li>
           </>
         )}
         <li>Yearly billing saves 20% compared to paying monthly.</li>
@@ -254,6 +264,49 @@ const orgPriceText = () =>
     .filter((m) => m.orgPrice)
     .map((m) => `${m.name} ${inr(m.orgPrice)}`)
     .join(', ');
+
+const numbersCost = (mod, s) => (mod.numberPrice ? mod.numberPrice * (s.numbers || 0) : 0);
+
+/** Extra WhatsApp numbers — its own sub-row under Marketing so the table stays aligned. */
+function NumberRow({ plan, mod, s, m, cyc, onQty, i }) {
+  if (!mod.numberPrice) return null;
+  const cost = numbersCost(mod, s);
+  return (
+    <tr className="addon-row" style={{ '--i': i }}>
+      <td>
+        <div className="mod addon-mod">
+          <span className="addon-branch" aria-hidden="true" />
+          <span className="addon-ico" aria-hidden="true">
+            <Icon name="chat" size={15} />
+          </span>
+          <span>
+            <span className="mod-name">WhatsApp numbers</span>
+            <div className="mod-desc">Add-on for {mod.name}</div>
+          </span>
+        </div>
+      </td>
+      <td className="num">
+        {inr(mod.numberPrice * m)}
+        <div className="rate">per number / {cyc}</div>
+      </td>
+      <td>
+        <span className="zero">—</span>
+      </td>
+      <td>
+        <Stepper value={s.numbers} min={0} onChange={(v) => onQty(plan, mod.id, v, 'numbers')} />
+        <div className="rate">Extra numbers</div>
+      </td>
+      <td>
+        <span className="zero">—</span>
+      </td>
+      <td className="num">
+        <strong className={cost ? '' : 'zero'}>
+          <AnimatedNumber value={cost * m} />
+        </strong>
+      </td>
+    </tr>
+  );
+}
 
 /** Organization stepper — only for modules that allow extra organizations. */
 function OrgCell({ plan, mod, s, m, cyc, onQty }) {
