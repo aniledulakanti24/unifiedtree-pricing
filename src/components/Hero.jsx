@@ -9,9 +9,6 @@ export default function Hero() {
         </span>
         UnifiedTree
       </div>
-      <div className="announce reveal" style={{ '--d': '.04s' }}>
-        <span className="announce-tag">New</span> Launch offer: Enterprise at ₹9,999/month <s>₹24,999</s>
-      </div>
       <h1 className="reveal" style={{ '--d': '.08s' }}>
         Simple, <span className="grad">transparent</span> pricing
       </h1>

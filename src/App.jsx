@@ -14,7 +14,6 @@ const lowestModule = Math.min(...CONFIG.individual.map((m) => m.price));
 
 const modById = (id) => CONFIG.enterprise.modules.find((m) => m.id === id);
 const minExtra = Math.min(...CONFIG.individual.filter((m) => m.extraPrice).map((m) => m.extraPrice));
-const entSaving = CONFIG.enterprise.mrp - CONFIG.enterprise.price;
 
 const PLAN_OPTIONS = [
   {
@@ -39,7 +38,6 @@ const PLAN_OPTIONS = [
     mrp: inr(CONFIG.enterprise.mrp),
     price: inr(CONFIG.enterprise.price),
     per: '/ month',
-    tag: `Launch offer · Save ${inr(entSaving)}/mo`,
     features: [
       `HRMS for ${modById('hrms').included} + CRM for ${modById('crm').included}`,
       'Accounting, Manufacturing, Marketing & more',

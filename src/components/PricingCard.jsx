@@ -156,40 +156,10 @@ function IndividualRows({ state, m, cyc, onQty, onRemove, onAdd }) {
 }
 
 function EnterpriseRows({ state, m, cyc, onQty }) {
-  const E = CONFIG.enterprise;
   return (
     <>
-      <tr className="base-row" style={{ '--i': 0 }}>
-        <td>
-          <div className="mod">
-            <ModuleIcon icon="tree" color="#0f8a5f" />
-            <span>
-              <span className="mod-name">Enterprise suite</span>
-              <div className="mod-desc">HRMS, CRM, Accounting, Manufacturing, Marketing, Docuchat</div>
-            </span>
-          </div>
-        </td>
-        <td className="num">
-          {inr(E.mrp * m)}
-          <div className="rate">/ {cyc}</div>
-        </td>
-        <td>
-          <span className="pill">All modules</span>
-        </td>
-        <td>
-          <span className="zero">—</span>
-        </td>
-        <td>
-          <span className="zero">—</span>
-        </td>
-        <td className="num">
-          <strong>
-            <AnimatedNumber value={E.mrp * m} />
-          </strong>
-        </td>
-      </tr>
       {enterpriseRows(state).map(({ m: mod, s, monthly }, i) => (
-        <tr key={mod.id} style={{ '--i': i + 1 }}>
+        <tr key={mod.id} style={{ '--i': i }}>
           <td>
             <div className="mod">
               <ModuleIcon id={mod.id} />
